@@ -37,6 +37,10 @@ adb install -r app/build/outputs/apk/fossGeckoExcluded/debug/app-foss-geckoExclu
 
 Some embedded video players on Fire TV may fail to fill the screen in fullscreen mode. See the [developer notes](docs/FAST_BROWSER.md) for build details and known limitations.
 
+## Contributing
+
+Bug reports and pull requests are welcome. Read the [contribution guide](CONTRIBUTING.md) for the review process and the [privacy notes](PRIVACY.md) before sharing logs or screenshots.
+
 ## Credits and license
 
 See the [third-party notices](docs/THIRD_PARTY.md) for the aurora wallpaper, Outfit font, ad-blocking engine and filter lists.
