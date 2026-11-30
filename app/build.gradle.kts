@@ -8,8 +8,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.labarbera.fastbrowser"
-        versionCode = 69
-        versionName = "2.1.6"
+        versionCode = 70
+        versionName = "1.0.0"
         testInstrumentationRunner = "com.phlox.tvwebbrowser.AdblockChecks"
 
         javaCompileOptions {
@@ -53,7 +53,7 @@ android {
             isEnable = project.hasProperty("enableAbiSplits")
             reset()
             include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 
