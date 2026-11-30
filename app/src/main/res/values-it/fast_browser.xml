@@ -1,0 +1,12 @@
+<resources>
+    <string name="upstream_credit">Basato sul codice sorgente di TV Bro di Fedir Tsapana</string>
+    <string name="address_go">Vai</string>
+    <string name="close_screen">Indietro</string>
+    <string name="adblock_update_failed">Impossibile aggiornare i filtri. La protezione esistente resta attiva.</string>
+    <string name="home_heading">Dove vuoi andare?</string>
+    <string name="home_search">Cerca o inserisci un indirizzo</string>
+    <string name="home_hint">OK per aprire · Tieni premuto OK per modificare · Indietro per i comandi</string>
+    <string name="home_protection_on">Blocco pubblicità attivo</string>
+    <string name="home_protection_off">Blocco pubblicità disattivato</string>
+    <string name="home_protection_loading">Aggiornamento adblock…</string>
+</resources>

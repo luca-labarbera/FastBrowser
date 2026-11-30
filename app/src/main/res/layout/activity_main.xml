@@ -8,12 +8,19 @@
     tools:context=".activity.main.MainActivity"
     android:fitsSystemWindows="true"
     tools:deviceIds="tv"
-    android:clipChildren="false">
+    android:clipChildren="false"
+    android:background="@drawable/home_background">
 
     <com.phlox.tvwebbrowser.widgets.cursor.CursorLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:id="@+id/flWebViewContainer" />
+
+    <com.phlox.tvwebbrowser.activity.main.view.BrowserHomeView
+        android:id="@+id/nativeHome"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
 
     <ProgressBar
         style="@android:style/Widget.ProgressBar.Horizontal"
@@ -27,7 +34,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/rlActionBar"
-        android:background="@color/top_bar_background"
+        android:background="@drawable/glass_panel"
+        android:layout_margin="20dp"
+        android:padding="10dp"
         android:elevation="5dp"
         android:clipChildren="false"
         android:clipToPadding="false">
@@ -81,122 +90,152 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/llBottomPanel"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_width="wrap_content"
+        android:layout_height="68dp"
         android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/glass_panel"
         android:clipChildren="false"
         android:gravity="center">
 
         <ImageButton
             android:id="@+id/ibCloseTab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/button_bg_selector"
             android:contentDescription="@string/close_tab"
+            android:scaleType="fitCenter"
+            android:padding="14dp"
             android:src="@drawable/ic_close_grey_900_24dp"
-            android:layout_margin="3dp"
+
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             app:layout_constraintEnd_toStartOf="@+id/ibBack"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toStartOf="parent" />
 
         <ImageButton
             android:id="@+id/ibBack"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/button_bg_selector"
             android:contentDescription="@string/navigate_back"
+            android:scaleType="fitCenter"
+            android:padding="14dp"
             android:src="@drawable/back_icon_selector"
-            android:layout_margin="3dp"
+
             app:layout_constraintEnd_toStartOf="@+id/ibForward"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@+id/ibCloseTab"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"/>
 
         <ImageButton
             android:id="@+id/ibForward"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/button_bg_selector"
             android:contentDescription="@string/navigate_forward"
+            android:scaleType="fitCenter"
+            android:padding="14dp"
             android:src="@drawable/forward_icon_selector"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
-            android:layout_marginEnd="3dp"
             app:layout_constraintEnd_toStartOf="@+id/ibRefresh"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@+id/ibBack"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"/>
 
         <ImageButton
             android:id="@+id/ibRefresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/button_bg_selector"
             android:contentDescription="@string/refresh_page"
+            android:scaleType="fitCenter"
+            android:padding="14dp"
             android:src="@drawable/ic_refresh_grey_900_24dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
-            android:layout_marginEnd="3dp"
             app:layout_constraintEnd_toStartOf="@+id/ibAdBlock"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@+id/ibForward"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"/>
 
         <ImageButton
             android:id="@+id/ibAdBlock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/button_bg_selector"
             android:contentDescription="@string/toggle_ads_blocking"
+            android:scaleType="fitCenter"
+            android:padding="14dp"
             android:src="@drawable/ic_adblock_on"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
-            android:layout_marginEnd="3dp"
             app:layout_constraintEnd_toStartOf="@+id/ibPopupBlock"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@+id/ibRefresh"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"/>
 
         <ImageButton
             android:id="@+id/ibPopupBlock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/button_bg_selector"
             android:contentDescription="@string/block_popups"
+            android:scaleType="fitCenter"
+            android:padding="14dp"
             android:src="@drawable/ic_block_popups"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
-            android:layout_marginEnd="3dp"
             app:layout_constraintEnd_toStartOf="@+id/ibHome"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@+id/ibAdBlock"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"/>
 
         <ImageButton
             android:id="@+id/ibHome"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/button_bg_selector"
             android:contentDescription="@string/navigate_home"
+            android:scaleType="fitCenter"
+            android:padding="14dp"
             android:src="@drawable/ic_home_grey_900_24dp"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="3dp"
-            android:layout_marginEnd="3dp"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@+id/ibPopupBlock"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"/>
 
         <TextView
             android:id="@+id/tvBlockedAdCounter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="20dp"
-            android:textSize="12sp"
+            android:textSize="10sp"
+            android:textColor="@color/day_night_background_color"
             app:layout_constraintTop_toTopOf="@+id/ibAdBlock"
-            app:layout_constraintBottom_toTopOf="@+id/ibAdBlock"
-            app:layout_constraintStart_toEndOf="@+id/ibAdBlock"
+            app:layout_constraintBottom_toBottomOf="@+id/ibAdBlock"
+            app:layout_constraintVertical_bias="0.05"
+            app:layout_constraintStart_toStartOf="@+id/ibAdBlock"
+            app:layout_constraintHorizontal_bias="0.95"
             app:layout_constraintEnd_toEndOf="@+id/ibAdBlock"
             android:background="@drawable/gray_badge_bg"
             android:gravity="center"
@@ -209,10 +248,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="20dp"
-            android:textSize="12sp"
+            android:textSize="10sp"
+            android:textColor="@color/day_night_background_color"
             app:layout_constraintTop_toTopOf="@+id/ibPopupBlock"
-            app:layout_constraintBottom_toTopOf="@+id/ibPopupBlock"
-            app:layout_constraintStart_toEndOf="@+id/ibPopupBlock"
+            app:layout_constraintBottom_toBottomOf="@+id/ibPopupBlock"
+            app:layout_constraintVertical_bias="0.05"
+            app:layout_constraintStart_toStartOf="@+id/ibPopupBlock"
+            app:layout_constraintHorizontal_bias="0.95"
             app:layout_constraintEnd_toEndOf="@+id/ibPopupBlock"
             android:background="@drawable/gray_badge_bg"
             android:gravity="center"
@@ -220,7 +262,7 @@
             tools:visibility="visible"
             tools:text="1" />
     </androidx.constraintlayout.widget.ConstraintLayout>
-    
+
     <com.phlox.tvwebbrowser.activity.main.view.CursorMenuView
         android:id="@+id/vCursorMenu"
         android:layout_width="match_parent"

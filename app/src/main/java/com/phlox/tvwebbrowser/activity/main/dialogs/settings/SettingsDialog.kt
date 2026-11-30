@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.View
-import android.view.WindowManager
 import com.fedir.segmentedbutton.SegmentedButton
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.main.SettingsModel
@@ -46,8 +45,8 @@ class SettingsDialog(context: Context, val model: SettingsModel) :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window?.setLayout(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT)
+            (context.resources.displayMetrics.widthPixels * 0.84f).toInt(),
+            (context.resources.displayMetrics.heightPixels * 0.86f).toInt())
     }
 
     override fun onDismiss(dialog: DialogInterface?) {

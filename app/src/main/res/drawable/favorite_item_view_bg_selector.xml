@@ -1,24 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:enterFadeDuration="150" android:exitFadeDuration="500">
-    <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#487686" />
-            <stroke android:width="1dp" android:color="#ebebeb" />
-            <padding android:bottom="10dp" android:left="10dp" android:right="10dp" android:top="10dp" />
-        </shape>
-    </item>
-    <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#2b5361" />
-            <stroke android:width="1dp" android:color="#ebebeb" />
-            <padding android:bottom="10dp" android:left="10dp" android:right="10dp" android:top="10dp" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#ade1f5" />
-            <padding android:bottom="10dp" android:left="10dp" android:right="10dp" android:top="10dp" />
-        </shape>
-    </item>
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="100" android:exitFadeDuration="120">
+    <item android:state_pressed="true" android:drawable="@drawable/button_bg_selector" />
+    <item android:state_focused="true"><shape><corners android:radius="16dp" /><solid android:color="@color/button_background_focused" /><stroke android:width="1dp" android:color="#EDF6FF" /></shape></item>
+    <item><shape><corners android:radius="16dp" /><solid android:color="@android:color/transparent" /></shape></item>
 </selector>

@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/aurora" />
+    <item>
+        <shape>
+            <gradient android:angle="270" android:startColor="#30050A17" android:endColor="#F0050A17" />
+        </shape>
+    </item>
+</layer-list>

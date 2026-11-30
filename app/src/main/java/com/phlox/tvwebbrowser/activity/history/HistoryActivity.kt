@@ -53,6 +53,7 @@ class HistoryActivity : AppCompatActivity(), AdapterView.OnItemClickListener, Ad
         super.onCreate(savedInstanceState)
         vb = ActivityHistoryBinding.inflate(layoutInflater)
         setContentView(vb.root)
+        vb.btnBack.setOnClickListener { finish() }
 
         historyModel = ActiveModelsRepository.get(HistoryModel::class, this)
 

@@ -70,6 +70,9 @@ class DownloadListAdapter(private val downloadsActivity: DownloadsActivity) : Ba
         return viewType == VIEW_TYPE_HEADER
     }
 
+    override fun areAllItemsEnabled() = false
+    override fun isEnabled(position: Int) = !downloads[position].isDateHeader
+
     fun remove(download: Download) {
         downloads.remove(download)
         notifyDataSetChanged()

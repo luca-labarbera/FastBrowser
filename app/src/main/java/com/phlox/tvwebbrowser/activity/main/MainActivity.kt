@@ -187,6 +187,21 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
 
         vb.vActionBar.callback = this
 
+        vb.nativeHome.onSearch = { search(it) }
+        vb.nativeHome.binding.homeHistory.setOnClickListener { showHistory() }
+        vb.nativeHome.binding.homeFavorites.setOnClickListener { showFavorites() }
+        vb.nativeHome.binding.homeSettings.setOnClickListener { showSettings() }
+        vb.nativeHome.onNavigate = { link ->
+            link.order?.let { viewModel.markBookmarkRecommendationAsUseful(it) }
+            navigate(link.dest_url ?: link.url)
+        }
+        vb.nativeHome.onEdit = { index ->
+            tabsModel.currentTab.value?.let { WebEngineCallback(it).onEditHomePageBookmarkSelected(index) }
+        }
+        adblockModel.clientLoading.subscribe(this) {
+            vb.nativeHome.showProtection(config.adBlockEnabled, it)
+        }
+
         vb.llBottomPanel.childs.forEach {
             it.setOnTouchListener(bottomButtonsOnTouchListener)
             it.onFocusChangeListener = bottomButtonsFocusListener
@@ -217,6 +232,7 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
         }
 
         viewModel.homePageLinks.subscribe(this) {
+            vb.nativeHome.renderLinks(it, config.homePageLinksMode)
             Log.i(TAG, "homePageLinks updated")
             val currentUrl = tabsModel.currentTab.value?.url ?: return@subscribe
             if (Config.HOME_PAGE_URL == currentUrl) {
@@ -461,9 +477,10 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
         }
 
         val currentTab = tabsModel.currentTab.value
-        if (currentTab == null || currentTab.url == settingsModel.homePage) {
+        if ((currentTab == null || currentTab.url == settingsModel.homePage) && !isNativeHome()) {
             showMenuOverlay()
         }
+        updateNativeHome()
         if (autoUpdateModel.needAutoCheckUpdates &&
             autoUpdateModel.updateChecker.versionCheckResult == null &&
                 !autoUpdateModel.lastUpdateNotificationTime.sameDay(Calendar.getInstance())) {
@@ -530,6 +547,7 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
 
     private fun changeTab(newTab: WebTabState) {
         tabsModel.changeTab(newTab, { tab: WebTabState -> createWebView(tab) }, vb.flWebViewContainer, WebEngineCallback(newTab))
+        updateNativeHome()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -579,6 +597,7 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
     }
 
     private fun onWebViewUpdated(tab: WebTabState) {
+        updateNativeHome()
         vb.ibBack.isEnabled = tab.webEngine.canGoBack() == true
         vb.ibForward.isEnabled = tab.webEngine.canGoForward() == true
 
@@ -738,6 +757,7 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
         val tab = tabsModel.currentTab.value
         if (tab != null) {
             tab.url = url
+            updateNativeHome()
             tab.webEngine.loadUrl(url)
         } else {
             openInNewTab(url, 0, needToHideMenuOverlay = true, navigateImmediately = true)
@@ -842,7 +862,7 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
         window.callback = object : Window.Callback by localCallback {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
                 //Log.d(TAG, "dispatchKeyEvent event: $event")
-                backNavigationEventsAdapter.dispatchKeyEvent(event)
+                if (backNavigationEventsAdapter.dispatchKeyEvent(event)) return true
 
                 val keyCode = if (event.keyCode != 0) event.keyCode else event.scanCode
                 val keyCodeBackNavigation = keyCode == KeyEvent.KEYCODE_ESCAPE ||
@@ -906,9 +926,40 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
         }
     }
 
+    private fun isNativeHome(): Boolean {
+        val url = tabsModel.currentTab.value?.url
+        return config.homePageMode == Config.HomePageMode.HOME_PAGE &&
+            (url == Config.HOME_URL_ALIAS || url == Config.HOME_PAGE_URL)
+    }
+
+    private fun updateNativeHome() {
+        val show = isNativeHome() && !vb.rlActionBar.isVisible && !isFullscreen
+        val wasVisible = vb.nativeHome.isVisible
+        vb.nativeHome.isVisible = show
+        if (show) {
+            vb.flWebViewContainer.visibility = View.INVISIBLE
+            vb.llBottomPanel.visibility = View.INVISIBLE
+            vb.progressBar.clearAnimation()
+            vb.progressBar.visibility = View.GONE
+            vb.nativeHome.showProtection(config.adBlockEnabled, adblockModel.clientLoading.value)
+            if (!wasVisible) vb.nativeHome.focusSearch()
+        } else if (!vb.rlActionBar.isVisible) {
+            vb.flWebViewContainer.visibility = View.VISIBLE
+        }
+    }
+
     private fun showMenuOverlay() {
-        vb.ivMiniatures.visibility = View.VISIBLE
+        vb.nativeHome.visibility = View.GONE
+        vb.vActionBar.dismissExtendedAddressBarMode()
+        vb.rlActionBar.visibility = View.VISIBLE
+        vb.rlActionBar.translationY = 0f
+        vb.rlActionBar.alpha = 1f
         vb.llBottomPanel.visibility = View.VISIBLE
+        vb.llBottomPanel.translationY = 0f
+        vb.llBottomPanel.alpha = 1f
+        vb.ivMiniatures.translationY = 0f
+        vb.ivMiniatures.alpha = 0.4f
+        vb.ivMiniatures.visibility = View.VISIBLE
         vb.flWebViewContainer.visibility = View.INVISIBLE
         val currentTab = tabsModel.currentTab.value
         if (currentTab != null) {
@@ -917,41 +968,11 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
                 displayThumbnail(currentTab)
             }
         }
-
-        vb.llBottomPanel.translationY = vb.llBottomPanel.height.toFloat()
-        vb.llBottomPanel.alpha = 0f
-        vb.llBottomPanel.animate()
-                .setDuration(300)
-                .setInterpolator(DecelerateInterpolator())
-                .translationY(0f)
-                .alpha(1f)
-                .withEndAction {
-                    vb.vActionBar.catchFocus()
-                }
-                .start()
-
-        vb.vActionBar.dismissExtendedAddressBarMode()
-
-        vb.rlActionBar.visibility = View.VISIBLE
-        vb.rlActionBar.translationY = -vb.rlActionBar.height.toFloat()
-        vb.rlActionBar.alpha = 0f
-        vb.rlActionBar.animate()
-                .translationY(0f)
-                .alpha(1f)
-                .setDuration(300)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
-
-        vb.ivMiniatures.layoutParams = vb.ivMiniatures.layoutParams.apply { this.height = vb.flWebViewContainer.height }
-        vb.ivMiniatures.translationY = 0f
-        vb.ivMiniatures.animate()
-                .translationY(vb.rlActionBar.height.toFloat())
-                .setDuration(300)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
+        vb.vActionBar.catchFocus()
     }
 
     private suspend fun displayThumbnail(currentTab: WebTabState?) {
+        if (!vb.rlActionBar.isVisible) return
         if (currentTab != null) {
             if (tabByTitleIndex(vb.vTabs.current) != currentTab) return
             vb.llMiniaturePlaceholder.visibility = View.INVISIBLE
@@ -980,44 +1001,18 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
     }
 
     private fun hideMenuOverlay(hideBottomButtons: Boolean = true) {
-        if (vb.rlActionBar.visibility == View.INVISIBLE) {
-            return
+        if (!vb.rlActionBar.isVisible) return
+        if (hideBottomButtons) hideBottomPanel()
+        vb.rlActionBar.visibility = View.INVISIBLE
+        vb.ivMiniatures.visibility = View.INVISIBLE
+        vb.llMiniaturePlaceholder.visibility = View.INVISIBLE
+        vb.ivMiniatures.setImageResource(0)
+        syncTabWithTitles()
+        vb.flWebViewContainer.visibility = View.VISIBLE
+        if (hideBottomButtons && !isNativeHome()) {
+            tabsModel.currentTab.value?.webEngine?.getView()?.requestFocus()
         }
-        if (hideBottomButtons) {
-            hideBottomPanel()
-        }
-
-        vb.rlActionBar.animate()
-                .translationY(-vb.rlActionBar.height.toFloat())
-                .alpha(0f)
-                .setDuration(300)
-                .setInterpolator(DecelerateInterpolator())
-                .withEndAction {
-                    vb.rlActionBar.visibility = View.INVISIBLE
-                }
-                .start()
-
-        if (vb.llMiniaturePlaceholder.visibility == View.VISIBLE) {
-            vb.llMiniaturePlaceholder.visibility = View.INVISIBLE
-            vb.ivMiniatures.visibility = View.VISIBLE
-        }
-
-        vb.ivMiniatures.translationY = vb.rlActionBar.height.toFloat()
-        vb.ivMiniatures.animate()
-                .translationY(0f)
-                .setDuration(300)
-                .setInterpolator(DecelerateInterpolator())
-                .withEndAction {
-                    vb.ivMiniatures.visibility = View.INVISIBLE
-                    vb.rlActionBar.visibility = View.INVISIBLE
-                    vb.ivMiniatures.setImageResource(0)
-                    syncTabWithTitles()
-                    vb.flWebViewContainer.visibility = View.VISIBLE
-                    if (hideBottomButtons) {
-                        tabsModel.currentTab.value?.webEngine?.getView()?.requestFocus()
-                    }
-                }
-                .start()
+        updateNativeHome()
     }
 
     private fun syncTabWithTitles() {
@@ -1110,6 +1105,7 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
         }
 
         override fun onProgressChanged(newProgress: Int) {
+            if (tab != tabsModel.currentTab.value || isNativeHome()) return
             vb.progressBar.visibility = View.VISIBLE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 vb.progressBar.setProgress(newProgress, true)
@@ -1221,6 +1217,7 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
             }
             tab.blockedAds = 0
             tab.blockedPopups = 0
+            updateNativeHome()
         }
 
         override fun onPageFinished(url: String?) {
@@ -1238,6 +1235,8 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
             if (tabByTitleIndex(vb.vTabs.current) == tab) {
                 vb.vActionBar.setAddressBoxText(tab.url)
             }
+
+            updateNativeHome()
 
             //thumbnail
             tabsModel.tabsStates.onEach { if (it != tab) it.thumbnail = null }
@@ -1402,6 +1401,15 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
         }
 
         override fun onPrepareForFullscreen() {
+            vb.rlActionBar.animate().cancel()
+            vb.llBottomPanel.animate().cancel()
+            vb.ivMiniatures.animate().cancel()
+            vb.rlActionBar.visibility = View.INVISIBLE
+            vb.llBottomPanel.visibility = View.INVISIBLE
+            vb.ivMiniatures.visibility = View.INVISIBLE
+            vb.llMiniaturePlaceholder.visibility = View.INVISIBLE
+            vb.nativeHome.visibility = View.GONE
+            vb.flWebViewContainer.visibility = View.VISIBLE
             //window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
             //        WindowManager.LayoutParams.FLAG_FULLSCREEN)
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -1422,6 +1430,7 @@ open class MainActivity : AppCompatActivity(), ActionBar.Callback {
             window.decorView.systemUiVisibility =
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             isFullscreen = false
+            updateNativeHome()
         }
 
         override fun onVisited(url: String) {

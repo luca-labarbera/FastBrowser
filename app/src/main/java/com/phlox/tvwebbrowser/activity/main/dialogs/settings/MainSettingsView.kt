@@ -275,7 +275,7 @@ class MainSettingsView @JvmOverloads constructor(
         val lastUpdate = if (config.adBlockListLastUpdate == 0L)
             context.getString(R.string.never) else
             dateFormat.format(Date(config.adBlockListLastUpdate))
-        val infoText = "${context.getString(R.string.last_update)}: $lastUpdate"
+        val infoText = "${context.getString(R.string.adblock_lists_info)}\n${context.getString(R.string.last_update)}: $lastUpdate"
         vb.tvAdBlockerListInfo.text = infoText
         val loadingAdBlockList = adblockModel.clientLoading.value
         vb.btnAdBlockerUpdate.visibility = if (loadingAdBlockList) View.GONE else View.VISIBLE

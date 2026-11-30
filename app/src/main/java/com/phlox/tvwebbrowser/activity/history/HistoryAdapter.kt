@@ -62,6 +62,9 @@ class HistoryAdapter : BaseAdapter(), PinnedSectionListView.PinnedSectionListAda
         return items.size
     }
 
+    override fun areAllItemsEnabled() = false
+    override fun isEnabled(position: Int) = !items[position].isDateHeader
+
     override fun getItem(position: Int): Any {
         return items[position]
     }

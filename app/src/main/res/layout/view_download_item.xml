@@ -11,7 +11,7 @@
     <LinearLayout
         android:orientation="vertical"
         android:layout_height="match_parent"
-        android:layout_width="150dp"
+        android:layout_width="100dp"
         android:gravity="center_vertical"
         android:layout_weight="0">
 
@@ -28,7 +28,7 @@
             android:text="TextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="20sp"
+            android:textSize="14sp"
             android:lines="2"
             android:ellipsize="end"
             android:id="@+id/tvSize"
@@ -44,7 +44,7 @@
             android:text="TextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="30sp"
+            android:textSize="20sp"
             android:lines="1"
             android:ellipsize="end"
             android:id="@+id/tvTitle" />
@@ -53,7 +53,7 @@
             android:text="TextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="18sp"
+            android:textSize="14sp"
             android:lines="1"
             android:ellipsize="end"
             android:id="@+id/tvURL" />

@@ -1,15 +1,18 @@
 package com.phlox.tvwebbrowser.activity.main
 
 import android.net.Uri
+import android.util.Log
 import android.widget.Toast
 import com.brave.adblock.AdBlockClient
 import com.brave.adblock.AdBlockClient.FilterOption
 import com.brave.adblock.Utils
 import com.phlox.tvwebbrowser.AppContext
+import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.TVBro
 import com.phlox.tvwebbrowser.utils.activemodel.ActiveModel
 import com.phlox.tvwebbrowser.utils.observable.ObservableValue
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -21,10 +24,14 @@ class AdblockModel : ActiveModel() {
         val TAG: String = AdblockModel::class.java.simpleName
 
         const val SERIALIZED_LIST_FILE = "adblock_ser.dat"
-        const val AUTO_UPDATE_INTERVAL_MINUTES = 60 * 24 * 30 //30 days
+        const val AUTO_UPDATE_INTERVAL_MINUTES = 60 * 24 * 4
+        val EXTRA_LIST_URLS = listOf(
+            "https://easylist.to/easylist/easyprivacy.txt",
+            "https://easylist-downloads.adblockplus.org/easylistitaly.txt"
+        )
     }
 
-    private var client: AdBlockClient? = null
+    @Volatile private var client: AdBlockClient? = null
     val clientLoading = ObservableValue(false)
     val config = AppContext.provideConfig()
 
@@ -41,29 +48,59 @@ class AdblockModel : ActiveModel() {
         val now = Calendar.getInstance()
         val needUpdate = forceReload || checkDate.before(now)
         clientLoading.value = true
-        val client = AdBlockClient()
-        var success = false
-        withContext(Dispatchers.IO) ioContext@ {
+        try {
+          withContext(Dispatchers.IO) {
             val serializedFile = File(TVBro.instance.filesDir, SERIALIZED_LIST_FILE)
-            if ((!needUpdate) && serializedFile.exists() && client.deserialize(serializedFile.absolutePath)) {
-                success = true
-                return@ioContext
+            var cacheRestored = client != null
+            if (client == null) {
+                val cached = AdBlockClient()
+                val restored = try {
+                    serializedFile.exists() && cached.deserialize(serializedFile.absolutePath)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Cannot restore adblock cache", e)
+                    false
+                }
+                if (restored) {
+                    client = cached
+                    cacheRestored = true
+                } else {
+                    val bundled = TVBro.instance.assets.open("adblock/default.txt").bufferedReader().use { it.readText() }
+                    check(cached.parse(bundled)) { "Invalid bundled filters" }
+                    client = cached
+                }
             }
+            if (!needUpdate && cacheRestored) return@withContext
+
+            val rules = (listOf(config.adBlockListURL.value) + EXTRA_LIST_URLS).distinct().joinToString("\n") { url ->
+                URL(url).openConnection().apply {
+                    connectTimeout = 10_000
+                    readTimeout = 10_000
+                }.getInputStream().bufferedReader().use { it.readText() }.also {
+                    require(it.startsWith("[Adblock") && it.length > 100) { "Invalid filter list" }
+                }
+            }
+            val updated = AdBlockClient()
+            check(updated.parse(rules)) { "Cannot parse filter lists" }
+            val temp = File(TVBro.instance.filesDir, "$SERIALIZED_LIST_FILE.tmp")
             try {
-                val easyList = URL(config.adBlockListURL.value).openConnection().inputStream.bufferedReader()
-                  .use { it.readText() }
-                success = client.parse(easyList)
-                client.serialize(serializedFile.absolutePath)
-            } catch (e: Exception) {
-                e.printStackTrace()
+                check(updated.serialize(temp.absolutePath)) { "Cannot save filters" }
+                check(temp.renameTo(serializedFile)) { "Cannot replace filters" }
+            } finally {
+                temp.delete()
             }
+            client = updated
+            config.adBlockListLastUpdate = now.timeInMillis
+          }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Adblock update failed; keeping existing filters", e)
+            if (forceReload || client == null) {
+                Toast.makeText(TVBro.instance, R.string.adblock_update_failed, Toast.LENGTH_LONG).show()
+            }
+        } finally {
+            clientLoading.value = false
         }
-        this@AdblockModel.client = client
-        config.adBlockListLastUpdate = now.timeInMillis
-        if (!success) {
-            Toast.makeText(TVBro.instance, "Error loading ad-blocker list", Toast.LENGTH_SHORT).show()
-        }
-        clientLoading.value = false
     }
 
     fun isAd(url: Uri, type: String?, baseUri: Uri): Boolean {
@@ -75,7 +112,10 @@ class AdblockModel : ActiveModel() {
             return false
         }
         val result = try {
-            baseHost != null && client.matches(url.toString(), filterOption, baseHost)
+            // Native matching lazily builds domain caches and must not run concurrently.
+            baseHost != null && synchronized(client) {
+                client.matches(url.toString(), filterOption, baseHost)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             false

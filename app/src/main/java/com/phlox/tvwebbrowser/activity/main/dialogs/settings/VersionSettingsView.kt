@@ -3,7 +3,6 @@ package com.phlox.tvwebbrowser.activity.main.dialogs.settings
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.text.Html
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -32,10 +31,11 @@ class VersionSettingsView @JvmOverloads constructor(
 
     companion object {
         private const val URL_SUPPORT_AUTHOR = "https://donatello.to/truefedex"
+        private const val URL_UPSTREAM = "https://github.com/truefedex/tv-bro"
         private const val URL_LICENSE =
             "https://raw.githubusercontent.com/truefedex/tv-bro/refs/heads/master/LICENSE.md"
         private const val URL_PRIVACY_POLICY =
-            "https://raw.githubusercontent.com/truefedex/tv-bro/refs/heads/master/PRIVACY.md"
+            "https://github.com/luca-labarbera/FastBrowser/blob/master/PRIVACY.md"
     }
     private var vb = ViewSettingsVersionBinding.inflate(LayoutInflater.from(getContext()), this, true)
     var config = AppContext.provideConfig()
@@ -59,10 +59,9 @@ class VersionSettingsView @JvmOverloads constructor(
         val engineVersion = "Engine: " + WebEngineFactory.getWebEngineVersionString()
         vb.tvWebViewVersion.text = engineVersion
 
-        vb.tvLink.text = Html.fromHtml("<p><u>https://github.com/truefedex/tv-bro</u></p>",
-            Html.FROM_HTML_MODE_LEGACY)
+        vb.tvLink.setText(R.string.upstream_credit)
         vb.tvLink.setOnClickListener {
-            loadUrl(vb.tvLink.text.toString())
+            loadUrl(URL_UPSTREAM)
         }
 
         vb.tvSupportAuthor.text = context.getString(R.string.support_the_author)
@@ -78,10 +77,6 @@ class VersionSettingsView @JvmOverloads constructor(
         vb.tvPrivacy.text = context.getString(R.string.privacy_policy)
         vb.tvPrivacy.setOnClickListener {
             loadUrl(URL_PRIVACY_POLICY)
-        }
-
-        vb.tvUkraine.setOnClickListener {
-            loadUrl("https://tv-bro-3546c.web.app/msg001.html")
         }
 
         if (BuildConfig.BUILT_IN_AUTO_UPDATE) {

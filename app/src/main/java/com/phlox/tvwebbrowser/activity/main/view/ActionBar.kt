@@ -1,7 +1,6 @@
 package com.phlox.tvwebbrowser.activity.main.view
 
 import android.content.Context
-import android.transition.TransitionManager
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -144,7 +143,6 @@ class ActionBar @JvmOverloads constructor(
                 child.visibility = GONE
             }
         }
-        TransitionManager.beginDelayedTransition(this)
         callback?.onExtendedAddressBarMode()
     }
 
@@ -162,4 +160,5 @@ class ActionBar @JvmOverloads constructor(
     fun catchFocus() {
         vb.ibMenu.requestFocus()
     }
+
 }

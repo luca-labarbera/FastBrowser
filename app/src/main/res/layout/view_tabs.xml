@@ -11,7 +11,7 @@
       android:layout_above="@+id/vSpacer"
       android:layout_toStartOf="@+id/btnAdd"
       android:layout_weight="1"
-      android:background="@color/top_bar_background"
+      android:background="@android:color/transparent"
       />
   <Button
       android:id="@+id/btnAdd"
@@ -24,7 +24,7 @@
       android:layout_marginEnd="5dp"
       android:layout_marginBottom="5dp"
       android:background="@drawable/button_bg_selector"
-      android:fontFamily="serif"
+      android:fontFamily="@font/browser_font"
       android:padding="0dp"
       android:stateListAnimator="@null"
       android:text="+"
@@ -37,7 +37,7 @@
   <View
       android:id="@+id/vSpacer"
       android:layout_width="match_parent"
-      android:layout_height="10dp"
+      android:layout_height="1dp"
       android:layout_alignParentBottom="true"
-      android:background="@color/top_bar_background2" />
+      android:background="@android:color/transparent" />
 </merge>

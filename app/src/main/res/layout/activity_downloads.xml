@@ -5,15 +5,22 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:background="@color/day_night_background_color"
+    android:padding="40dp"
+    android:background="@drawable/home_background"
     tools:context="com.phlox.tvwebbrowser.activity.downloads.DownloadsActivity">
 
+    <TextView android:id="@+id/screenTitle" android:layout_width="match_parent" android:layout_height="56dp" android:layout_toStartOf="@+id/btnBack" android:gravity="center_vertical" android:text="@string/downloads" android:textSize="32sp" android:textColor="@color/day_night_text_color_contrast" />
+    <Button android:id="@+id/btnBack" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_alignParentEnd="true" android:text="@string/close_screen" android:nextFocusDown="@+id/listView" />
     <de.halfbit.pinnedsection.PinnedSectionListView
         android:id="@+id/listView"
+        android:layout_below="@+id/screenTitle"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/glass_panel"
+        android:padding="12dp"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:divider="@color/day_night_list_divider_color"
-        android:dividerHeight="1dp"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="8dp"
         android:listSelector="@drawable/list_item_bg_selector"/>
 
     <TextView

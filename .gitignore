@@ -8,3 +8,6 @@
 *.keystore
 *.hprof
 /buildSrc/build
+/.kotlin/
+*.jks
+*.apk

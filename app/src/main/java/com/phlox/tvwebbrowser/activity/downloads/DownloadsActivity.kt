@@ -55,6 +55,7 @@ class DownloadsActivity : AppCompatActivity(), AdapterView.OnItemClickListener, 
         Log.d(TAG, "onCreate this:" + System.identityHashCode(this))
         vb = ActivityDownloadsBinding.inflate(layoutInflater)
         setContentView(vb.root)
+        vb.btnBack.setOnClickListener { finish() }
 
         activeDownloadsModel = ActiveModelsRepository.get(ActiveDownloadsModel::class, this)
         downloadsHistoryModel = ActiveModelsRepository.get(DownloadsHistoryModel::class, this)

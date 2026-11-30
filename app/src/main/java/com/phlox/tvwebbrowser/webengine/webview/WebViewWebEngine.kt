@@ -258,9 +258,15 @@ class WebViewWebEngine(val tab: WebTabState) : WebEngine, CursorDrawerDelegate.C
             callback?.onPrepareForFullscreen()
             webView?.visibility = View.GONE
             viewParent?.apply {
-                addView(view)
+                addView(view, android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.Gravity.CENTER
+                ))
             }
             fullScreenView = view
+            view.setBackgroundColor(android.graphics.Color.BLACK)
+            view.requestFocus()
         }
 
         override fun onHideCustomView() {

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:enterFadeDuration="0" android:exitFadeDuration="500">
+    android:enterFadeDuration="0" android:exitFadeDuration="120">
     <item android:state_activated="true">
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
+                    <corners android:radius="14dp" />
                     <solid android:color="@color/settings_tab_color_activated" />
                 </shape>
             </item>
@@ -18,16 +19,19 @@
     </item>
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
+                    <corners android:radius="14dp" />
             <solid android:color="@color/settings_tab_color" />
         </shape>
     </item>
     <item android:state_focused="true">
         <shape android:shape="rectangle">
+                    <corners android:radius="14dp" />
             <solid android:color="@color/settings_tab_color_focused" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
+                    <corners android:radius="14dp" />
             <solid android:color="@color/settings_tab_color" />
         </shape>
     </item>

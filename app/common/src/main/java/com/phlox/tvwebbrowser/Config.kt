@@ -132,7 +132,7 @@ class Config(val prefs: SharedPreferences) {
         }
 
     var theme = object : ObservableValue<Theme>(Theme.SYSTEM) {
-        override var value: Theme = Theme.entries[prefs.getInt(THEME_KEY, 0)]
+        override var value: Theme = Theme.entries[prefs.getInt(THEME_KEY, Theme.BLACK.ordinal)]
             set(value) {
                 prefs.edit().putInt(THEME_KEY, value.ordinal).apply()
                 field = value

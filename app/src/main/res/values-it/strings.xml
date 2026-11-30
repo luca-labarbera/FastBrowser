@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-  <string name="app_name">TV Bro: TV Web Browser</string>
+  <string name="app_name">Fast Browser</string>
   <string name="error">Errore</string>
   <string name="ok">OK</string>
   <string name="loading">Caricamento…</string>
@@ -156,7 +156,7 @@
   <string name="home_page">Pagina iniziale</string>
   <string name="custom_home_page_url">URL personalizzato della home page</string>
   <string-array name="home_page_modes">
-    <item>TV fratello casa</item>
+    <item>Home di Fast Browser</item>
     <item>Motore di ricerca</item>
     <item>Costume</item>
     <item>Vuoto</item>
