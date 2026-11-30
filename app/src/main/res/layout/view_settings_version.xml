@@ -20,10 +20,18 @@
         android:text="@string/web_browser_optimized_for_tvs" />
 
     <TextView
-        android:id="@+id/tvLink"
+        android:id="@+id/tvMaintainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvDescription"
+        android:layout_marginTop="8dp"
+        android:text="@string/fast_browser_credit" />
+
+    <TextView
+        android:id="@+id/tvLink"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvPrivacy"
         tools:text="https://test.com"
         android:lines="1"
         android:background="@drawable/text_link_background_selector"
@@ -34,7 +42,7 @@
         android:id="@+id/tvVersion"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tvLink"
+        android:layout_below="@+id/tvMaintainer"
         android:layout_marginTop="20dp"
         android:text="@string/version_s" />
 
@@ -90,7 +98,7 @@
         android:id="@+id/chkAutoCheckUpdates"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tvPrivacy"
+        android:layout_below="@+id/tvLink"
         android:layout_marginTop="30dp"
         android:text="@string/auto_check_for_updates"/>
 
